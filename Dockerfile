@@ -33,7 +33,10 @@ LABEL org.opencontainers.image.title="AgroRAG" \
       org.opencontainers.image.version="${APP_VERSION}" \
       org.opencontainers.image.revision="${VCS_REF}"
 
-RUN groupadd --gid 10001 app \
+RUN apt-get update \
+    && apt-get upgrade --yes \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --gid 10001 app \
     && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin app \
     && mkdir -p /var/lib/agrorag/catalogue \
     && chown -R 10001:10001 /var/lib/agrorag
