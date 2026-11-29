@@ -295,7 +295,7 @@ rect(s, 5.15, 1.5, 4.3, 2.4, BLACK)
 text(s, 5.35, 1.58, 3.9, 0.35, "Aportes propios", size=14, bold=True, color=WHITE)
 bullets(s, 5.35, 2.0, 3.9, ["Fuente, página y pasaje separados", "Manifiesto con hashes", "Dos agentes con contrato de citas", "Presupuesto, seguridad y evaluación preregistrada"], size=12, gap=4, color=WHITE)
 text(s, 0.55, 4.1, 8.9, 0.8, [[("Stack: ", {"bold": True, "color": RED}), ("Python 3.12 · FastAPI · Streamlit · SQLite · multilingual-e5-small (384) · Pinecone · bge-reranker-v2-m3 · gpt-4o / Ollama", {})],
-     [("Calidad: ", {"bold": True, "color": RED}), ("359 pruebas locales aprobadas · Ruff · mypy · import-linter · TDD · uv.lock", {})]], size=12, line=1.15, after=5)
+     [("Calidad: ", {"bold": True, "color": RED}), ("360 pruebas locales aprobadas · Ruff · mypy · import-linter · TDD · uv.lock", {})]], size=12, line=1.15, after=5)
 footer(s)
 notes(s, "06:30-07:30. Reuso del commit docente 1f4cdbb y aportes propios. Informe sección 3.")
 

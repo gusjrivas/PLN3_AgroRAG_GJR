@@ -72,7 +72,7 @@ camino de corrección está cubierto por pruebas automáticas, no por un caso re
 limpieza automática ni la creación de índices al arrancar, que ponen en riesgo datos activos. Los aportes propios son
 la separación de fuente, página y pasaje, el manifiesto con hashes, los dos agentes con contrato de citas, el
 presupuesto, la seguridad y la evaluación preregistrada. El stack es Python 3.12, FastAPI, Streamlit, SQLite,
-multilingual-e5-small, Pinecone, bge-reranker y gpt-4o u Ollama. Pasaron 359 pruebas locales, Ruff, mypy e import-linter, y el
+multilingual-e5-small, Pinecone, bge-reranker y gpt-4o u Ollama. Pasaron 360 pruebas locales, Ruff, mypy e import-linter, y el
 desarrollo siguió TDD.»
 
 ## 9 · OpenTelemetry y Grafana (07:30–08:30)
