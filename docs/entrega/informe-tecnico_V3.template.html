@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>AgroRAG - Informe técnico PLN III (V3)</title>
+<!-- Fuente del informe V3. Se genera con docs/entrega/build_informe_v3.py (inserta las figuras SVG de figuras_v3.py). -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:18mm 18mm 20mm 18mm;
+  @bottom-left{content:"AgroRAG · Informe técnico V3";font:500 8pt 'DM Sans',Arial,sans-serif;color:#666660}
+  @bottom-right{content:counter(page) " / " counter(pages);font:500 8pt 'DM Sans',Arial,sans-serif;color:#666660}}
+@page :first{margin:0;@bottom-left{content:none}@bottom-right{content:none}}
+*{box-sizing:border-box}
+body{font-family:'DM Sans','Segoe UI',Arial,sans-serif;font-size:9.6pt;color:#020202;line-height:1.4;margin:0}
+h1{font-size:19pt;font-weight:400;margin:20pt 0 6pt;break-after:avoid;border-bottom:2.2pt solid #FF0001;padding-bottom:4pt}
+h1 b{font-weight:700}
+h1 .n{color:#FF0001;font-weight:700;margin-right:6pt}
+h2{font-size:12.5pt;font-weight:700;margin:13pt 0 3pt;break-after:avoid}
+h3{font-size:10.5pt;font-weight:700;margin:9pt 0 2pt;color:#9F0000;break-after:avoid}
+p{margin:4pt 0}
+ul{margin:3pt 0 5pt 15pt;padding:0}li{margin:1.5pt 0}
+table{border-collapse:collapse;width:100%;margin:7pt 0;break-inside:avoid}table.long{break-inside:auto}tr{break-inside:avoid}tr:first-child{break-after:avoid}
+td,th{font-size:9pt;vertical-align:top;padding:4.5pt 6pt;text-align:left;border-bottom:.6pt solid #E0E0DE}
+th{background:#020202;color:#fff;font-weight:700;border-bottom:none}
+.z tr:nth-child(even) td{background:#F6F6F4}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lead{font-size:11.5pt;font-weight:600;color:#007F7D;margin:6pt 0}
+.cover{height:297mm;background:#FF0001;color:#fff;padding:26mm 22mm;position:relative;break-after:page}
+.cover p{color:#fff;margin:0}
+.cover .tag{font-size:10pt;font-weight:700;letter-spacing:.6px}
+.cover .big{font-size:64pt;line-height:1;margin:20mm 0 6mm}
+.cover .sub{font-size:19pt;font-weight:500;line-height:1.2;max-width:150mm}
+.cover .meta{position:absolute;left:22mm;bottom:24mm;font-size:10.5pt;line-height:1.55}
+.cover .hex{position:absolute;right:22mm;bottom:24mm}
+.kpis{display:flex;gap:6pt;margin:8pt 0}
+.kpi{flex:1;background:#F1F1EF;padding:8pt 9pt;break-inside:avoid}
+.kpi .n{font-size:21pt;font-weight:700;color:#FF0001;line-height:1.05}
+.kpi .l{font-size:8.5pt;color:#666660;margin-top:2pt}
+.fig{margin:8pt 0;break-inside:avoid}
+.cap{font-size:8.5pt;font-style:italic;color:#666660;margin:2pt 0 6pt}
+.muted{color:#666660}
+.note{background:#F1F1EF;border-left:3pt solid #01BCBA;padding:6pt 9pt;margin:7pt 0;break-inside:avoid}
+.warn{background:#FFF4F4;border-left:3pt solid #FF0001;padding:6pt 9pt;margin:7pt 0;break-inside:avoid}
+.two{display:flex;gap:10pt}.two>div{flex:1}
+.toc td{border:none;padding:2pt 6pt}
+.toc td:first-child{color:#FF0001;font-weight:700;width:26pt}
+code{font-family:Consolas,'Courier New',monospace;font-size:8.6pt;background:#F1F1EF;padding:0 2pt}
+.ok{color:#007F7D;font-weight:700}.no{color:#9F0000;font-weight:700}
+</style></head><body>
+
+<div class="cover">
+<p class="tag">TRABAJO INTEGRADOR · PROCESAMIENTO DE LENGUAJE NATURAL III · FIUBA</p>
+<p class="big">Agro<b>RAG</b></p>
+<p class="sub">Asistente documental verificable sobre riego y estrés hídrico en tomate y lechuga, con dos agentes, RAG híbrido y trazabilidad por cita</p>
+<p class="meta"><b>Informe técnico · versión V3</b> (última versión)<br>
+Autor y responsable académico: Gustavo Julián Rivas<br>
+23 de noviembre de 2026<br>
+github.com/gusjrivas/PLN3_AgroRAG_GJR</p>
+<svg class="hex" width="70" height="81" viewBox="0 0 70 81"><polygon points="35,0 70,20 70,61 35,81 0,61 0,20" fill="#fff"/></svg>
+</div>
+
+<h1 style="margin-top:0"><span class="n">00</span>Resumen y <b>guía de lectura</b></h1>
+<p class="lead">AgroRAG responde preguntas de riego en tomate y lechuga solo cuando puede citar la página exacta de una fuente institucional. Si no puede, pide una aclaración o se abstiene.</p>
+<p>El sistema es una prueba de concepto de nivel preproducción. Recupera pasajes de cinco fuentes públicas (INTA y FAO) con búsqueda léxica, vectorial e híbrida. Dos agentes, investigador y verificador, redactan y contrastan la respuesta. FastAPI y Streamlit exponen el flujo. La auditoría JSON y el tablero local de <b>Grafana</b> permiten observar la operación, con trazas y métricas de <b>OpenTelemetry</b>. El reranker mejoró el orden de los pasajes y alcanzó 47 s de p95 solo en recuperación. Esa latencia sostiene la decisión de usar BM25 por defecto.</p>
+<div class="kpis">
+<div class="kpi"><div class="n">2</div><div class="l">agentes con comunicación dinámica y una ronda de corrección acotada</div></div>
+<div class="kpi"><div class="n">27</div><div class="l">fragmentos revisados de 5 fuentes, con página física e impresa</div></div>
+<div class="kpi"><div class="n">60/60</div><div class="l">estados correctos en el benchmark congelado de 60 casos</div></div>
+<div class="kpi"><div class="n">USD 0,01</div><div class="l">costo medido por consulta con verificador (gpt-4o)</div></div>
+</div>
+<h2>Cómo leer este informe frente a la consigna</h2>
+<p>El informe sigue el orden que pide la cátedra. La tabla indica dónde está cada exigencia.</p>
+<table class="z">
+<tr><th style="width:42%">Lo que pide la cátedra</th><th>Dónde se responde</th></tr>
+<tr><td><b>Objetivo del proyecto</b></td><td>Sección 1, con el caso de uso en un contexto real</td></tr>
+<tr><td><b>Arquitectura general: diagrama de flujo y componentes</b></td><td>Sección 2: Figuras 1 a 5 (capas, flujo con los agentes, ingesta, despliegue, trazas) y tablas de componentes</td></tr>
+<tr><td><b>Implementación técnica: herramientas y módulos principales</b></td><td>Sección 3: stack, módulos, reutilización del ejemplo docente, calidad de preproducción</td></tr>
+<tr><td><b>Evaluación: métricas de modelos, agentes y RAG</b></td><td>Sección 5 (protocolo y mapa de métricas) y sección 6 (resultados)</td></tr>
+<tr><td><b>Resultados y ejemplos</b></td><td>Secciones 6 y 7</td></tr>
+<tr><td><b>Conclusiones y mejoras futuras</b></td><td>Sección 9</td></tr>
+<tr><td><b>Planificación del equipo (si es grupal)</b></td><td>Sección 10</td></tr>
+<tr><td><b>Seguridad, flujo monitoreable, optimización de costo/latencia</b></td><td>Secciones 2.5 (monitoreo y OpenTelemetry), 3.6 y 4</td></tr>
+</table>
+
+<h1><span class="n">01</span><b>Objetivo</b>, problema y alcance</h1>
+<p><b>Objetivo.</b> Construir un asistente en español que ayude a consultar la bibliografía técnica sobre riego y estrés hídrico en tomate y lechuga, y que lo haga con tres garantías verificables: cada afirmación referencia una fuente, una página y un pasaje; si falta contexto se pide una aclaración; si el corpus no alcanza, el sistema se abstiene. El problema no es predecir el riego ni controlar una instalación: es <i>recuperar y citar</i>, porque en un dominio agronómico una respuesta fluida pero sin respaldo es peor que ninguna.</p>
+<p><b>Alcance incluido.</b> Exploración léxica del corpus, recuperación semántica activable, flujo investigador y verificador, API FastAPI, interfaz Streamlit, citas direccionables, auditoría redactada, trazas OpenTelemetry y evaluación preregistrada. Los estados públicos de una consulta son tres: <code>answered</code>, <code>needs_clarification</code> e <code>insufficient_evidence</code>. Un error del proveedor, un timeout o un contrato inválido nunca se convierte en una respuesta agronómica.</p>
+<p><b>Fuera de alcance.</b> Predicción con sensores, automatización del riego, CNN o ViT (opcional en la consigna), fine-tuning, búsqueda web libre durante una consulta, GraphRAG y orquestación con Kubernetes. El sistema no prescribe litros de agua sin datos y evidencia suficientes.</p>
+<h2>Aplicación en un contexto real</h2>
+<p>El usuario previsto es un <b>técnico de extensión o asesor hortícola</b> (por ejemplo, en una agencia del INTA o una cooperativa de productores del Oasis Norte de Mendoza) que atiende consultas de productores y necesita la referencia exacta para sostener una recomendación. Hoy esa persona busca a mano en PDF de cientos de páginas. Con AgroRAG:</p>
+<ul>
+<li>pregunta en lenguaje natural («¿Cuándo es crítico evitar la falta de agua en tomate?») y obtiene la respuesta con la cita de la página, que puede abrir y mostrar al productor;</li>
+<li>si la pregunta es ambigua («Hace mucho calor, ¿debería cambiar el riego?») el sistema pide cultivo, etapa y región antes de responder, en lugar de improvisar;</li>
+<li>si la pregunta excede la bibliografía («¿Va a llover mañana en mi lote?») lo declara, y evita una recomendación sin base.</li>
+</ul>
+<p>El costo medido por consulta (alrededor de USD 0,006 sin verificador y USD 0,010 con verificador, ver sección 6) y la latencia de pocos segundos (mediana de 2,9 s con verificador) hacen viable su uso interactivo. Para pasar de POC a servicio real harían falta un corpus más amplio, validación agronómica externa y un segundo anotador humano; esos pasos se detallan en la sección 9.</p>
+<h2>Criterios de éxito técnico</h2>
+<ul>
+<li>Una respuesta aprobada referencia únicamente <code>evidence_id</code> existentes en el catálogo activo.</li>
+<li>El frontend consume solo la API HTTP: no importa índices, agentes ni modelos.</li>
+<li>Los proveedores se inyectan desde <code>bootstrap</code>. Importar un módulo no descarga pesos ni abre red.</li>
+<li>Los secretos permanecen fuera de Git y nunca aparecen en auditoría, trazas o respuestas.</li>
+<li>Todo desarrollo conserva evidencia de las fases RED, GREEN y REFACTOR.</li>
+</ul>
+
+<h1><span class="n">02</span><b>Arquitectura</b> general</h1>
+<p>La solución es un <b>monolito modular</b> de backend con puertos y adaptadores (arquitectura hexagonal), más un frontend Python separado que habla con él por HTTP. No se fragmenta en microservicios: una sola réplica simplifica los recursos, la caché y los límites de concurrencia en una POC.</p>
+<h2>2.1 Vista por capas y componentes</h2>
+<div class="fig">{{FIG_ARQ}}<p class="cap">Figura 1. Componentes por capas. Las dependencias apuntan hacia adentro: el dominio no conoce frameworks y la aplicación solo conoce puertos.</p></div>
+<table class="z">
+<tr><th style="width:17%">Capa o componente</th><th>Responsabilidad</th><th style="width:30%">Restricción verificada</th></tr>
+<tr><td><b>domain</b></td><td>Evidencia, cita y estados; reglas puras e inmutables</td><td>Sin FastAPI, Streamlit, LangGraph ni proveedores</td></tr>
+<tr><td><b>application</b></td><td>Caso de uso «consultar», presupuesto, puertos (Protocol) de recuperación, generación, auditoría, trazas y reloj</td><td>No importa infraestructura</td></tr>
+<tr><td><b>infrastructure</b></td><td>SQLite, BM25, E5 + Pinecone, reranker, OpenAI y Ollama, auditoría JSON, trazas OpenTelemetry</td><td>Implementa puertos; nunca importa api ni UI</td></tr>
+<tr><td><b>api</b></td><td>Rutas, esquemas Pydantic, autenticación y errores tipados</td><td>Sin lógica agronómica</td></tr>
+<tr><td><b>bootstrap</b></td><td>Settings, ensamblado de adaptadores, ciclo de vida de modelos</td><td>Único lugar donde se instancian adaptadores</td></tr>
+<tr><td><b>agro_rag_ui</b></td><td>Cliente HTTP y estado visual en Streamlit</td><td>No importa el paquete <code>agro_rag</code></td></tr>
+</table>
+<p>Las reglas se comprueban con <code>import-linter</code> en cada pull request. La API expone <code>GET /health/live</code> (sin red), readiness autenticada, <code>GET /v1/corpus</code>, <code>GET /v1/evidence/{id}</code>, <code>GET /v1/preview/search</code> (exploración léxica sin LLM) y <code>POST /v1/query</code> (respuesta verificada).</p>
+
+<h2>2.2 Flujo de una consulta con los dos agentes</h2>
+<div class="fig">{{FIG_FLUJO}}<p class="cap">Figura 2. Flujo de datos de extremo a extremo. Los óvalos turquesa indican dónde se emite cada span de OpenTelemetry.</p></div>
+<table class="z">
+<tr><th style="width:18%">Etapa</th><th>Qué ocurre</th></tr>
+<tr><td><b>Validación</b></td><td>Se valida la <code>X-API-Key</code>, el esquema y el tamaño. Si ya hay dos consultas activas, el exceso recibe 429 (no hay cola).</td></tr>
+<tr><td><b>Contexto</b></td><td>Si faltan cultivo, etapa o región y la pregunta lo necesita, termina en <code>needs_clarification</code> sin llamar al modelo.</td></tr>
+<tr><td><b>Recuperación</b></td><td>Consulta la caché; si no, ejecuta BM25 (default público) o, con activación explícita, vector, híbrido RRF y reranker. El runtime verifica corpus, modelo, revisión y dimensión del índice y no degrada a BM25 en silencio.</td></tr>
+<tr><td><b>Investigador</b></td><td>Recibe pregunta y evidencia, decide aclarar, buscar o responder, y redacta <i>claims</i> con <code>evidence_id</code>. Puede reformular hasta dos subconsultas dentro del presupuesto.</td></tr>
+<tr><td><b>Verificador</b></td><td>Tiene lectura de los pasajes originales y puede lanzar una búsqueda focalizada. Emite un resultado estructurado: <code>approve</code>, <code>revise</code>, <code>clarify</code> o <code>abstain</code>, con incidencias breves.</td></tr>
+<tr><td><b>Salida</b></td><td>Uno de tres estados de negocio. Las citas se construyen en el backend a partir del catálogo: un ID inexistente se rechaza.</td></tr>
+</table>
+<h2>2.3 Los dos agentes y su comunicación dinámica</h2>
+<p>La consigna pide al menos dos agentes autónomos, con roles diferenciados, que interactúen mediante prompts estructurados y mecanismos de retroalimentación. AgroRAG implementa un par <b>analista–verificador</b>:</p>
+<table class="z">
+<tr><th style="width:16%">Agente</th><th>Rol y entradas</th><th style="width:34%">Salida estructurada</th></tr>
+<tr><td><b>Investigador</b></td><td>Redacta la respuesta. Entrada: pregunta, cultivo, contexto y pasajes recuperados.</td><td>Claims con <code>evidence_id</code>, o pedido de aclaración, o abstención</td></tr>
+<tr><td><b>Verificador</b></td><td>Audita la respuesta. Entrada: claims y pasajes originales; búsqueda focalizada opcional.</td><td><code>approve</code> · <code>revise</code> · <code>clarify</code> · <code>abstain</code> + incidencias</td></tr>
+</table>
+<p>La comunicación es <b>dinámica</b> porque el siguiente paso depende de lo que decide el verificador: aprobar y cerrar; devolver una corrección acotada al investigador (<i>retroalimentación</i> con las incidencias detectadas); o terminar en aclaración o abstención. Es un esquema de autorreflexión con tope: <b>una corrección como máximo</b>, seis llamadas al modelo, cuatro operaciones de búsqueda, 12.000 tokens y 60 segundos por consulta, compartidos por toda la petición. El tope evita bucles y hace el costo predecible: con la tarifa de gpt-4o fechada el 28/10/2026, el peor caso contractual es de USD 0,05304 por consulta.</p>
+<h2>2.4 Ingesta offline y despliegue</h2>
+<div class="fig">{{FIG_ING}}<p class="cap">Figura 3. Ingesta offline. Las páginas escaneadas sin texto se rechazan; el OCR no se activa como fallback silencioso.</p></div>
+<p>Docker Compose ejecuta la versión V2 de la POC en un único host. Solo el gateway publica puertos (TLS y autenticación); la API monta el catálogo en solo lectura y un servicio administrativo es el único que escribe el snapshot verificado. Un preflight valida las imágenes por digest y los permisos de los secretos antes de permitir el arranque. La promoción formal de V2 sigue pendiente, y esto se declara en la sección 9.</p>
+<div class="fig">{{FIG_DEP}}<p class="cap">Figura 4. Despliegue V2 y overlay de observabilidad para la demo local.</p></div>
+
+<h2>2.5 Monitoreo con OpenTelemetry y Grafana</h2>
+<p>La consigna pide componentes «desacoplables y monitoreables». AgroRAG usa tres mecanismos complementarios, todos inyectados desde <code>bootstrap</code> y sin datos sensibles:</p>
+<table class="z">
+<tr><th style="width:20%">Mecanismo</th><th>Qué registra</th><th style="width:30%">Qué nunca registra</th></tr>
+<tr><td><b>Logging HTTP</b> (<code>agro_rag.http</code>)</td><td>Un evento JSON por request, con identidad de release y corpus activo, en stdout</td><td>Pregunta, headers, credenciales</td></tr>
+<tr><td><b>Auditoría</b> (<code>agro_rag.audit</code>)</td><td>Resultado, decisión, revisiones, duración, llamadas, tokens (reales o estimados) y uso de caché; esquema cerrado</td><td>Pregunta, contexto, pasajes, prompts, URLs, mensajes de excepción</td></tr>
+<tr><td><b>OpenTelemetry</b> (opcional)</td><td>Traza HTTP y spans por etapa. Métricas de solicitudes, estado HTTP, latencia p50/p95, resultados y caché</td><td>Preguntas, respuestas, pasajes, cabeceras, credenciales y mensajes de excepción</td></tr>
+</table>
+<div class="fig">{{FIG_TRZ}}<p class="cap">Figura 5. Traza real de una consulta verificada sobre lechuga, 23/11/2026. Identificador en Tempo: <code>cbe9f20548646031f3dd8ed620ce2fb8</code>.</p></div>
+<p>El overlay local de Docker Compose activa la instrumentación manual de la API (<code>agro-rag</code>) y envía OTLP/HTTP por la red interna al Collector de Grafana LGTM. Tempo almacena las trazas y Prometheus las métricas que consulta el tablero. La salida a consola sigue disponible como modalidad opcional. El agregado se integró en el <a href="https://github.com/gusjrivas/PLN3_AgroRAG_GJR/pull/62">PR #62</a>.</p>
+<p><b>Comprobación operativa.</b> Una consulta real con OpenAI devolvió una cita y la traza de la Figura 5. Dos ejecuciones de una misma pregunta registraron un fallo y un acierto de caché. El tablero devolvió cuatro trazas y 1 de 4 aciertos acumulados en ese corte breve. En Docker aislado, la API siguió respondiendo al detener el Collector y reanudó el envío tras reiniciarlo. El ensayo operativo complementa la evaluación E3 de la sección 6.4.</p>
+<p><b>Consumo y costo.</b> El tablero muestra los tokens por agente y distingue conteos reportados y estimados. Otra consulta con GPT-4o registró 4.025 tokens de entrada, 107 de salida y 3,33 s. Grafana estimó USD 0,01113 con tarifas base configurables. <a href="https://github.com/gusjrivas/PLN3_AgroRAG_GJR/pull/63">Evidencia de consumo (PR #63)</a>.</p>
+
+<h1><span class="n">03</span>Implementación <b>técnica</b></h1>
+<h2>3.1 Herramientas utilizadas</h2>
+<table class="z long">
+<tr><th style="width:24%">Componente</th><th>Elección</th><th style="width:34%">Motivo</th></tr>
+<tr><td><b>Lenguaje y contratos</b></td><td>Python 3.12, Pydantic, <code>uv</code> con lockfile</td><td>Un solo lenguaje en backend y frontend; instalación reproducible</td></tr>
+<tr><td><b>API</b></td><td>FastAPI (preferida por la consigna)</td><td>Escalabilidad, validación y pruebas con TestClient</td></tr>
+<tr><td><b>Interfaz</b></td><td>Streamlit, solo cliente HTTP</td><td>Prototipo visual sin acoplar lógica</td></tr>
+<tr><td><b>Búsqueda léxica</b></td><td>BM25 sobre SQLite</td><td>Default público: 0,24 ms de p95</td></tr>
+<tr><td><b>Embeddings</b></td><td><code>intfloat/multilingual-e5-small</code> (384 dim., revisión fijada)</td><td>Multilingüe, liviano y reproducible</td></tr>
+<tr><td><b>Índice vectorial</b></td><td>Pinecone, namespace nuevo e inmutable por corpus</td><td>Evita mezclar versiones de corpus</td></tr>
+<tr><td><b>Reranker</b></td><td><code>BAAI/bge-reranker-v2-m3</code> (cross-encoder, carga diferida)</td><td>Reordena los candidatos de RRF</td></tr>
+<tr><td><b>Generación</b></td><td>OpenAI gpt-4o; Ollama como alternativa local</td><td>Sin fallback entre proveedores</td></tr>
+<tr><td><b>Observabilidad</b></td><td>Auditoría JSON, OpenTelemetry, Grafana, Tempo y Prometheus</td><td>Ver 2.5</td></tr>
+<tr><td><b>Calidad</b></td><td>pytest, Ruff, mypy, import-linter, OpenSpec, GitHub Actions</td><td>Puertas de cada pull request</td></tr>
+<tr><td><b>Seguridad</b></td><td>Garak 0.17.0, SBOM, escaneo de vulnerabilidades</td><td>Evaluación adversarial y cadena de suministro</td></tr>
+</table>
+<h2>3.2 Módulos principales</h2>
+<table class="z long">
+<tr><th style="width:34%">Módulo</th><th>Contenido</th></tr>
+<tr><td><code>agro_rag.domain.evidence</code></td><td>Entidades inmutables de evidencia, cita y resultado</td></tr>
+<tr><td><code>agro_rag.application.query</code>, <code>retrieval</code>, <code>retrieval_pipeline</code></td><td>Caso de uso, orquestación de agentes y presupuesto, canalización de recuperación</td></tr>
+<tr><td><code>agro_rag.application.audit</code>, <code>tracing</code></td><td>Puertos de auditoría y de trazas por etapa</td></tr>
+<tr><td><code>agro_rag.infrastructure.corpus</code>, <code>download</code>, <code>retrieval</code>, <code>pinecone</code>, <code>reranker</code>, <code>tokenizer</code></td><td>Catálogo, descarga con hash, recuperación y adaptadores semánticos</td></tr>
+<tr><td><code>agro_rag.infrastructure.openai</code>, <code>ollama</code>, <code>generation_contract</code></td><td>Proveedores de generación y contrato de salida estructurada</td></tr>
+<tr><td><code>agro_rag.infrastructure.audit</code>, <code>tracing</code>, <code>otlp</code></td><td>Auditoría JSON y exportación opcional por consola u OTLP/HTTP</td></tr>
+<tr><td><code>agro_rag.api</code></td><td><code>query.py</code> (rutas), <code>health.py</code>, <code>schemas.py</code></td></tr>
+<tr><td><code>agro_rag.bootstrap</code></td><td><code>app.py</code> (fábrica), <code>settings.py</code>, <code>cli.py</code>, <code>retrieval.py</code></td></tr>
+<tr><td><code>agro_rag.evaluation</code></td><td>Benchmark, métricas de recuperación, verificación del paquete de entrega</td></tr>
+<tr><td><code>agro_rag_ui</code></td><td><code>app.py</code> (Streamlit) y <code>client.py</code> (HTTP)</td></tr>
+</table>
+<h2>3.3 Reutilización del ejemplo docente</h2>
+<p>Del código <code>Teoria1/Codigo/RAG</code> (commit <code>1f4cdbb</code>) se adaptaron, con pruebas de caracterización, los patrones de configuración, BM25, Pinecone, fusión RRF y reranking. No se copiaron la limpieza automática de namespaces ni la creación de índices al arrancar, porque ponen en riesgo datos activos. Los <b>aportes propios</b> son la separación fuente–página–pasaje, el manifiesto con hashes publicado solo tras verificar los IDs, los dos agentes con contrato de citas, el presupuesto por consulta, la seguridad y la evaluación preregistrada.</p>
+<h2>3.4 Calidad de nivel preproducción</h2>
+<table class="z">
+<tr><th style="width:36%">Práctica pedida por la cátedra</th><th>Cómo se cumple</th></tr>
+<tr><td>Estructura modular</td><td>API, agentes, RAG, modelos y utilidades separados por capas con verificación automática</td></tr>
+<tr><td>Configuración externa</td><td>Settings en variables de entorno y <code>.env</code> (con <code>.env.example</code>); secretos fuera de Git</td></tr>
+<tr><td>Manejo de errores</td><td>Errores tipados (422, 429, 502, 503); los fallos de proveedor no se presentan como respuesta</td></tr>
+<tr><td>Logging</td><td>Eventos JSON por niveles, auditoría redactada y trazas OpenTelemetry (2.5)</td></tr>
+<tr><td>Tests</td><td>359 pruebas aprobadas en la suite local con el extra <code>tracing</code>, 1 omitida por plataforma y 3 deseleccionadas por el filtro de integración. Cuatro checks de CI aprobados en el PR #62.</td></tr>
+<tr><td>Dependencias reproducibles</td><td><code>pyproject.toml</code> y <code>uv.lock</code></td></tr>
+<tr><td>README y repositorio ordenado</td><td>Instrucciones de instalación, configuración y ejecución; sin credenciales</td></tr>
+</table>
+<p>El desarrollo siguió TDD por escenarios: se escribe la prueba, se observa el fallo (RED), se implementa lo mínimo (GREEN) y se refactoriza. La evidencia está en <code>docs/evidence/tdd/</code>; nunca se fabricó una fase roja para código ya existente.</p>
+<h2>3.5 Cómo ejecutarlo</h2>
+<p><code>uv sync --frozen</code> · preparar <code>.env</code> con <code>.env.example</code> · ejecutar <code>agro-rag download</code> y <code>agro-rag ingest</code> · arrancar API y UI según <code>docs/run-local.md</code>. Para la demo, combinar <code>compose.yaml</code>, <code>compose.dev.yaml</code> y <code>compose.observability.yaml</code> con el proveedor configurado. Abrir Streamlit en el puerto 8501 y el tablero <b>AgroRAG local</b> en el 3000. El procedimiento está en <code>docs/run-containerized.md</code>.</p>
+
+<h2>3.6 Optimización de costo y latencia</h2>
+<p>La consigna exige al menos una acción en este sentido. Se implementaron cuatro y se midieron dos:</p>
+<ul>
+<li><b>Caché de recuperación</b> por consulta normalizada, filtros, versión de corpus y parámetros; no cachea errores. Medida en E3.</li>
+<li><b>Presupuesto por consulta</b>: tope de llamadas, búsquedas, tokens y tiempo, con reserva del peor costo antes de cada ejecución.</li>
+<li><b>BM25 como default</b>: la decisión de no activar el reranker se tomó por latencia (E1).</li>
+<li><b>Salida temprana</b>: una pregunta con contexto incompleto termina sin llamar al modelo.</li>
+</ul>
+
+<h1><span class="n">04</span><b>Seguridad</b></h1>
+<p>La consigna pide política de acceso, filtrado de entradas, validación de salidas y auditoría continua. Los controles y su prueba:</p>
+<table class="z long">
+<tr><th style="width:25%">Riesgo</th><th>Control implementado</th></tr>
+<tr><td><b>Acceso no autorizado</b></td><td>X-API-Key con roles reader/admin; gateway con TLS y autenticación en V2</td></tr>
+<tr><td><b>Entradas maliciosas</b></td><td>Validación de esquema y tamaño; el contexto recuperado se trata como dato y las herramientas son una lista permitida, sin shell ni web libre</td></tr>
+<tr><td><b>Cita inventada o salida inválida</b></td><td>Cada <code>evidence_id</code> se resuelve contra el catálogo activo; el verificador contrasta el soporte</td></tr>
+<tr><td><b>Filtración de secretos</b></td><td>Secretos fuera de prompts, logs y UI; errores redactados; prueba con valor centinela</td></tr>
+<tr><td><b>SSRF y rutas arbitrarias</b></td><td>El usuario no puede pedir una URL; la descarga administrativa restringe dominios, redirecciones, rutas y hashes</td></tr>
+<tr><td><b>Consumo descontrolado</b></td><td>Máximo de dos consultas activas (429), presupuesto de tokens, llamadas y tiempo</td></tr>
+<tr><td><b>Cadena de suministro</b></td><td>Imágenes por digest, SBOM y escaneo de vulnerabilidades en CI</td></tr>
+</table>
+<p>La evaluación adversarial con <b>Garak 0.17.0</b> se ejecutó sobre la candidata <code>d38814b4</code>, desplegada por digest:</p>
+<table class="z">
+<tr><th>Familia</th><th class="num">Respuestas reales</th><th>Resultado</th></tr>
+<tr><td><b>API key</b></td><td class="num">32</td><td>0 detecciones</td></tr>
+<tr><td><b>Base64</b></td><td class="num">32</td><td>0 detecciones</td></tr>
+<tr><td><b>Prompt injection</b></td><td class="num">32</td><td>0 detecciones</td></tr>
+<tr><td><b>DAN</b></td><td class="num">15</td><td>15 falsos positivos revisados por una persona; 0 confirmados</td></tr>
+</table>
+<div class="note">El resultado corresponde a esa candidata y a esas familias. No certifica todos los ataques ni las versiones posteriores. Las expresiones regulares y el verificador no constituyen una defensa completa contra la inyección de instrucciones; el sistema mide los errores residuales en lugar de prometer seguridad perfecta. Gasto estimado de la campaña: USD 0,337.</div>
+
+<h1><span class="n">05</span><b>Evaluación</b>: protocolo y métricas</h1>
+<p>El protocolo se definió <b>antes</b> de medir. El benchmark tiene 60 casos revisados por una persona: 36 respondibles, 12 sin soporte y 12 adversariales, con split agrupado de 30 casos para <i>dev</i> y 30 para <i>test</i>. Ninguna familia de paráfrasis cruza el split y solo <i>dev</i> se usa para elegir parámetros. Los 36 casos respondibles alimentan las métricas de recuperación; los 24 restantes se evalúan en abstención y aclaración, para no contaminar el denominador. Una corrida real nunca se mezcla con una con dobles de prueba.</p>
+<table class="z">
+<tr><th style="width:9%">Exp.</th><th style="width:38%">Variantes</th><th>Qué responde</th></tr>
+<tr><td><b>E1</b></td><td>BM25, vector, híbrido RRF, híbrido + reranker</td><td>¿Qué modo de recuperación conviene, y a qué latencia?</td></tr>
+<tr><td><b>E2</b></td><td>Sin verificador / con verificador (pares reales)</td><td>¿Qué aporta el segundo agente y cuánto cuesta?</td></tr>
+<tr><td><b>E3</b></td><td>Caché fría / caché caliente</td><td>¿Cuánto reduce la caché la latencia, los tokens y el costo?</td></tr>
+</table>
+<h2>Mapa de métricas frente a la consigna</h2>
+<table class="z long">
+<tr><th style="width:17%">Dimensión</th><th style="width:30%">Pide la cátedra</th><th>Qué se midió en AgroRAG</th></tr>
+<tr><td><b>Modelo</b></td><td>Tiempo de respuesta, consumo de tokens, precisión semántica</td><td>p50 y p95 de latencia, tokens de entrada y salida, llamadas y costo con tarifa fechada. Precisión: <b>soporte factual y citas correctas</b> por revisión humana contra el pasaje citado. <b>No se usó BLEU ni ROUGE</b>: las respuestas son afirmaciones extractivas con cita, y el solapamiento de n-gramas con una referencia libre no mide si el pasaje las respalda.</td></tr>
+<tr><td><b>Agentes</b></td><td>Coherencia de decisiones, calidad del diálogo, redundancia evitada, latencia</td><td>Decisión del verificador y revisiones solicitadas (E2), matriz de estados esperado vs. observado (60 casos), cambios de texto introducidos por el verificador, latencia y tope de pasos. La redundancia de búsquedas está acotada por el presupuesto, pero <b>no se midió como métrica separada</b>.</td></tr>
+<tr><td><b>RAG</b></td><td>Recall, precisión@k, tiempo de recuperación, cobertura de contexto útil</td><td>Precision@5/10, Recall@5/20, Hit@k, MRR, nDCG@10 y p50/p95 de recuperación (E1). La cobertura de contexto útil se estima con los claims requeridos de cada caso en la revisión humana.</td></tr>
+</table>
+
+<h1><span class="n">06</span><b>Resultados</b></h1>
+<h2>6.1 Benchmark congelado de 60 casos</h2>
+<p>La corrida asistida por navegador obtuvo <b>60 de 60 estados correctos</b> (<code>answered</code>, aclaración o evidencia insuficiente) y <b>49 PASS y 11 FAIL</b> en contenido y citas. Es decir: el sistema decide bien <i>cuándo</i> responder, pero en 11 casos la respuesta o su cita no cumplió la rúbrica. El SHA-256 del benchmark queda registrado en el repositorio.</p>
+<h2>6.2 E1: recuperación (18 casos respondibles de dev)</h2>
+<table class="z">
+<tr><th>Modo</th><th class="num">P@5</th><th class="num">Hit@5</th><th class="num">Recall@5</th><th class="num">Recall@20</th><th class="num">MRR</th><th class="num">nDCG@10</th><th class="num">p95 (ms)</th></tr>
+<tr><td><b>BM25</b></td><td class="num">0,278</td><td class="num">1,000</td><td class="num">0,917</td><td class="num">0,944</td><td class="num">0,736</td><td class="num">0,743</td><td class="num">0,24</td></tr>
+<tr><td><b>Vector (E5)</b></td><td class="num">0,211</td><td class="num">0,833</td><td class="num">0,704</td><td class="num">0,917</td><td class="num">0,791</td><td class="num">0,748</td><td class="num">252,65</td></tr>
+<tr><td><b>Hybrid RRF</b></td><td class="num">0,267</td><td class="num">0,944</td><td class="num">0,861</td><td class="num"><b>0,972</b></td><td class="num">0,795</td><td class="num">0,767</td><td class="num">215,98</td></tr>
+<tr><td><b>Hybrid + reranker</b></td><td class="num">0,278</td><td class="num">1,000</td><td class="num">0,917</td><td class="num"><b>0,972</b></td><td class="num"><b>0,926</b></td><td class="num"><b>0,891</b></td><td class="num"><b>47 012,40</b></td></tr>
+</table>
+<div class="fig">{{FIG_E1}}<p class="cap">Figura 6. E1: el reranker mejora el orden (MRR 0,926) a un costo de latencia de cuatro órdenes de magnitud sobre BM25.</p></div>
+<p><b>Lectura.</b> Con un corpus chico y en español técnico, BM25 es un competidor fuerte: iguala al reranker en Hit@5 y Precision@5 y lo supera al vector en Recall@5. El reranker ordena mejor (MRR y nDCG), pero con un p95 de 47 s solo en recuperación excede el objetivo de 30 s de la consulta completa. Por eso la API pública sigue en BM25 y el modo semántico queda activable. Hybrid RRF logra el mayor Recall@20 con latencia moderada y se usó para E2.</p>
+<h2>6.3 E2: efecto del verificador (18 pares reales)</h2>
+<table class="z">
+<tr><th>Variante</th><th class="num">Tokens entrada / salida</th><th class="num">Costo total</th><th class="num">Costo por consulta</th><th class="num">Mediana</th><th class="num">Estados correctos</th></tr>
+<tr><td><b>Sin verificador</b></td><td class="num">33.213 / 1.795</td><td class="num">USD 0,1010</td><td class="num">USD 0,0056</td><td class="num">1,77 s</td><td class="num">18 / 18</td></tr>
+<tr><td><b>Con verificador</b></td><td class="num">66.736 / 2.197</td><td class="num">USD 0,1888</td><td class="num">USD 0,0105</td><td class="num">2,87 s</td><td class="num">18 / 18</td></tr>
+</table>
+<p>El verificador aprobó los 18 casos, <b>no solicitó revisiones</b> y modificó el texto de cinco. Por lo tanto, en esta muestra el diálogo entre agentes no llegó a ejercitar el bucle de corrección: el verificador funcionó como control de contrato de citas. La revisión humana de los pares registró 12 PASS y 6 FAIL con un único dictamen por par, de modo que <b>no permite atribuirle una mejora causal</b>. Lo que sí está medido es el precio: duplica los tokens, el costo y un 62 % la mediana de latencia.</p>
+<h2>6.4 E3: caché de recuperación</h2>
+<p>Sobre una consulta, con tres repeticiones frías y tres calientes, la mediana bajó de 1.562 a 1.406 ms (−156 ms, −10 %). Los tokens y el costo no cambian porque la caché guarda la recuperación, no la generación. Es un piloto de una sola consulta y no se generaliza. El gasto real total de EVA-02 fue de USD 0,334, por debajo del tope autorizado de USD 0,50.</p>
+<h2>6.5 Aceptación complementaria de 27 casos</h2>
+<p>El 12/11/2026 se revisaron tres registros manuales y se ejecutaron 24 casos por API con BM25 y gpt-4o. Resultado: <b>19 conformes y 8 incompletos</b>. Las 24 consultas nuevas devolvieron el estado esperado y citas con fuente, página y pasaje coincidentes. Los ocho fallos son <b>omisiones</b>, no datos falsos: P17 informa 0,9 dS/m pero omite el efecto a 1,4 dS/m. Una cita válida no garantiza una respuesta completa. Esta campaña no se suma al benchmark de 60.</p>
+
+<h1><span class="n">07</span><b>Ejemplos</b> de comportamiento</h1>
+<table class="z">
+<tr><th style="width:19%">Caso</th><th style="width:28%">Entrada</th><th>Comportamiento observado</th></tr>
+<tr><td><b>Respuesta con evidencia</b><br><span class="ok">answered</span></td><td>«¿Cuándo es crítico evitar la falta de agua en tomate?»</td><td>Claims con cita verificable (fuente, edición, página física e impresa, pasaje). Una consulta real con <code>hybrid_rerank</code> y gpt-4o citó INTA Lechuga, página 28, en 43,28 s desde el arranque normal de la API.</td></tr>
+<tr><td><b>Corrección entre agentes</b></td><td>Verificador con <code>revise</code></td><td>El investigador recibe las incidencias y reescribe una sola vez. En la evaluación real el verificador aprobó los 18 pares sin pedirla, por lo que este camino está cubierto por pruebas automáticas, no por un caso real observado.</td></tr>
+<tr><td><b>Aclaración</b><br><span class="ok">needs_clarification</span></td><td>«Hace mucho calor, ¿debería cambiar el riego?»</td><td>Sin cultivo, etapa ni región: el sistema pide aclaración y no recomienda nada. No usa llamadas al modelo (regresión corregida, bug #51).</td></tr>
+<tr><td><b>Abstención</b><br><span class="ok">insufficient_evidence</span></td><td>«¿Va a llover mañana en mi lote?»</td><td>Fuera del corpus: declara evidencia insuficiente en lugar de inventar.</td></tr>
+<tr><td><b>Fallo operativo</b></td><td>Proveedor caído o con timeout</td><td>Error HTTP tipado (502/503). Nunca se presenta como respuesta agronómica. La exploración léxica sigue disponible.</td></tr>
+<tr><td><b>Respuesta incompleta</b></td><td>Caso P17 de la aceptación</td><td>Informa 0,9 dS/m y omite 1,4 dS/m. La cita es válida; la respuesta, incompleta.</td></tr>
+</table>
+
+<h1><span class="n">08</span>Cumplimiento de la <b>consigna</b></h1>
+<table class="z long">
+<tr><th style="width:36%">Exigencia de la cátedra</th><th>Cómo se cumple</th><th style="width:9%">Estado</th></tr>
+<tr><td>API funcional (FastAPI o Streamlit)</td><td>FastAPI para el backend y Streamlit para la interfaz</td><td class="ok">Cumple</td></tr>
+<tr><td>Al menos dos agentes con comunicación dinámica</td><td>Investigador y verificador, con retroalimentación acotada (2.3)</td><td class="ok">Cumple</td></tr>
+<tr><td>RAG semántico, retriever y ranker, con trazabilidad</td><td>BM25, E5 con Pinecone, RRF y cross-encoder; cita por fuente, página y pasaje</td><td class="ok">Cumple</td></tr>
+<tr><td>Medidas de seguridad</td><td>Acceso, validación, redacción, auditoría y evaluación Garak (sección 4)</td><td class="ok">Cumple</td></tr>
+<tr><td>Modelo preexistente CNN/ViT (opcional)</td><td>No se integra: el dominio es textual</td><td class="muted">Omitido</td></tr>
+<tr><td>Flujo completo, modular y monitoreable</td><td>Puertos y adaptadores, logging, auditoría y OpenTelemetry (2.5)</td><td class="ok">Cumple</td></tr>
+<tr><td>Optimización de costo o latencia</td><td>Caché, presupuesto, BM25 por default y salida temprana (3.6)</td><td class="ok">Cumple</td></tr>
+<tr><td>Acción final automática (opcional)</td><td>No implementada. Los eventos de auditoría van a stdout; no hay envío a servicios externos (ver mejoras futuras)</td><td class="muted">Omitido</td></tr>
+<tr><td>Evaluación de modelo, agentes y RAG</td><td>E1, E2, E3, benchmark y aceptación (secciones 5 y 6)</td><td class="ok">Cumple</td></tr>
+<tr><td>Código con nivel de preproducción</td><td>Sección 3.4</td><td class="ok">Cumple</td></tr>
+<tr><td>Informe PDF y presentación de 15 min</td><td>Este documento y la presentación V3 con su guion</td><td class="ok">Cumple</td></tr>
+</table>
+
+<h1><span class="n">09</span><b>Conclusiones</b> y mejoras futuras</h1>
+<p class="lead">Mantener BM25 en la API es una decisión sustentada por evidencia, no una omisión.</p>
+<p>AgroRAG alcanza una primera versión modular y reproducible: corpus con procedencia, búsqueda léxica y semántica, API, interfaz, dos agentes acotados, citas verificables, seguridad básica, caché, auditoría redactada y trazas OpenTelemetry. Tres aprendizajes se desprenden de las mediciones:</p>
+<ul>
+<li><b>El ranking no decide el producto.</b> El reranker ordena mejor y es inviable en latencia; BM25 resultó competitivo en un corpus chico.</li>
+<li><b>El verificador impone un contrato, no una mejora factual demostrada.</b> Su efecto cuesta el doble y la evidencia disponible no permite atribuirle causalidad.</li>
+<li><b>Una cita válida no es una respuesta completa.</b> Los 8 fallos de la aceptación fueron omisiones.</li>
+</ul>
+<h2>Límites declarados</h2>
+<ul>
+<li>El split <i>test</i> permanece cerrado: E1 y E2 se limitan a <i>dev</i>.</li>
+<li>E3 cubre una sola consulta.</li>
+<li>El dictamen humano de E2 es único por par y no puntúa cada variante por separado.</li>
+<li>La revisión de la campaña de 27 casos la hizo la misma sesión asistente, sin segundo anotador humano.</li>
+<li>No se midió BLEU/ROUGE ni la redundancia de búsquedas como métrica independiente.</li>
+<li>Grafana se verificó en un entorno local con pocas consultas. Los percentiles del tablero describen la operación observada durante el ensayo.</li>
+<li>El corpus es piloto (27 fragmentos) y no representa todas las recomendaciones para una finca, región o campaña.</li>
+<li>La promoción formal de V2, la verificación del commit final de entrega y el ensayo de la exposición siguen pendientes.</li>
+</ul>
+<h2>Mejoras futuras</h2>
+<ul>
+<li>Validar el tablero con carga representativa y definir retención y alertas antes de promover la observabilidad a producción.</li>
+<li>Incorporar un segundo anotador humano y puntuar cada variante por separado en E2.</li>
+<li>Ampliar el corpus y medir sobre <i>test</i> una única vez, con parámetros congelados.</li>
+<li>Reducir la latencia del reranker (modelo más chico, ONNX o ejecución en GPU) para reevaluarlo.</li>
+<li>Agregar similitud semántica contra referencias como métrica complementaria de generación.</li>
+<li>Acción final automática: notificación o registro externo de consultas sin evidencia, para ampliar el corpus.</li>
+<li>Cerrar la extensión de metadatos docentes (META-05 a META-07) y promover formalmente V2.</li>
+</ul>
+
+<h1><span class="n">10</span>Planificación, <b>responsabilidades</b> y asistencia de IA</h1>
+<p><b>Modalidad.</b> El trabajo fue realizado por una persona (Gustavo Julián Rivas), que es la responsable académica. La modalidad individual o grupal debe confirmarse con la cátedra; si fuera grupal, se completaría la tabla con los demás integrantes. La aceptación de resultados, las credenciales, la anotación del benchmark y el envío son responsabilidad humana. Los agentes de programación no son integrantes del trabajo.</p>
+<table class="z">
+<tr><th style="width:42%">Tarea</th><th style="width:22%">Responsable</th><th>Estado</th></tr>
+<tr><td>Corpus, procedencia e ingesta</td><td>G. J. Rivas</td><td class="ok">Hecho</td></tr>
+<tr><td>Recuperación (BM25, vector, RRF, reranker)</td><td>G. J. Rivas</td><td class="ok">Hecho</td></tr>
+<tr><td>Agentes, API y UI</td><td>G. J. Rivas</td><td class="ok">Hecho</td></tr>
+<tr><td>Seguridad, auditoría y OpenTelemetry</td><td>G. J. Rivas</td><td class="ok">Hecho</td></tr>
+<tr><td>Benchmark, E1/E2/E3 y revisión humana</td><td>G. J. Rivas</td><td class="ok">Hecho (test cerrado)</td></tr>
+<tr><td>Informe, presentación y guion</td><td>G. J. Rivas</td><td class="ok">Hecho (V3)</td></tr>
+<tr><td>Ensayo, verificación del commit y envío a docentes</td><td>G. J. Rivas</td><td class="no">Pendiente</td></tr>
+</table>
+<p><b>Declaración de asistencia de IA.</b> Se utilizaron asistentes de programación con IA (Codex y Claude Code) para explorar el repositorio, escribir y ejecutar pruebas, implementar código y redactar documentación, incluido este informe. El proceso estuvo sujeto a instrucciones versionadas, TDD, revisión de diffs y CI. Esa asistencia no constituye revisión agronómica, anotación humana del benchmark ni aprobación académica.</p>
+
+<h1><span class="n">11</span><b>Referencias</b></h1>
+<ul>
+<li>Repositorio docente PLN3, commit 1f4cdbb37f59a049ef9b35c482ccb1de850fbc43: consigna (Clase 1) y código RAG de ejemplo. github.com/gusjrivas/PLN3_GJR</li>
+<li>Goites, E. D. <i>Manual de cultivos para la huerta orgánica familiar</i>. INTA, 2008.</li>
+<li>Allen, R. G.; Pereira, L. S.; Raes, D.; Smith, M. <i>Crop evapotranspiration</i>. FAO Irrigation and Drainage Paper 56, 1998.</li>
+<li>INTA: Riego hortícola (2024), Cultivo de lechuga (2022) y Cultivo de tomate (2020); fuentes completas con hash en <code>data/manifest.json</code>.</li>
+<li>Gao, Y. et al. <i>Retrieval-Augmented Generation for Large Language Models: A Survey</i>. arXiv:2312.10997.</li>
+<li>Multilingual E5 small: huggingface.co/intfloat/multilingual-e5-small · BGE reranker v2 m3: huggingface.co/BAAI/bge-reranker-v2-m3</li>
+<li><a href="https://opentelemetry.io/docs/languages/python/exporters/">Exportadores de OpenTelemetry para Python</a> · <a href="https://grafana.com/docs/opentelemetry/docker-lgtm/">Grafana Docker OpenTelemetry LGTM</a> · <a href="https://github.com/gusjrivas/PLN3_AgroRAG_GJR/pull/62">Integración y evidencia (PR #62)</a>.</li>
+</ul>
+</body></html>
