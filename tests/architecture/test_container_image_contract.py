@@ -62,6 +62,18 @@ def test_ci_v2_03_pins_refreshed_official_base_images() -> None:
     )
 
 
+def test_runtime_base_applies_debian_security_updates() -> None:
+    dockerfile = _dockerfile()
+    runtime_base = dockerfile.split("AS runtime-base", maxsplit=1)[1].split(
+        "FROM runtime-base AS api-base", maxsplit=1
+    )[0]
+
+    assert "apt-get update" in runtime_base
+    assert "apt-get upgrade --yes" in runtime_base
+    assert "rm -rf /var/lib/apt/lists/*" in runtime_base
+    assert runtime_base.index("apt-get upgrade") < runtime_base.index("useradd")
+
+
 def test_gateway_v2_carries_the_same_release_identity_as_api_and_ui() -> None:
     dockerfile = _dockerfile()
     gateway = dockerfile.split("FROM ${CADDY_IMAGE} AS gateway", maxsplit=1)[1]
