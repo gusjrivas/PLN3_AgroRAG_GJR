@@ -90,8 +90,8 @@ uv run python scripts/build_report.py
 - Abrir una cita en **Respuesta verificada**, verificar su traza en Tempo y comprobar un acierto de
   caché al repetir la consulta. Confirmar que se ven tokens de entrada, salida y costo estimado.
 - Ejecutar `uv run agro-rag verify-delivery --root .` para verificar el paquete base versionado.
-- Abrir el PDF V3 de 15 páginas y el PPTX V3 de 18 diapositivas. Ensayar con
-  `docs/entrega/guion-presentacion_V3.md` cuando ese material esté disponible en el checkout local.
+- Abrir el PDF V4 de 18 páginas y el PPTX V4 de 19 diapositivas. Ensayar con
+  `docs/entrega/guion-presentacion_V4.md`.
 - Registrar el tag y commit que se van a entregar. Confirmar la fecha y modalidad con la cátedra.
 
 ## Contingencia
