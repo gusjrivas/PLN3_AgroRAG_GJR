@@ -118,8 +118,10 @@ TDD obligatorio; ningún test no ejecutado se informa como aprobado. Las evaluac
 
 Ver [fuentes](docs/sources.md), [protocolo de evaluación](docs/evaluation.md) y [estado de validación](docs/validation.md).
 
-El material de entrega V3 consta de un informe PDF de 15 páginas y una presentación editable
-de 18 diapositivas con su guion. Ver [control previo a la entrega](docs/demo.md#control-previo-a-la-entrega).
+El material de entrega vigente (V4) consta de un [informe PDF de 18 páginas](output/pdf/agro-rag-informe_V4.pdf) y una
+[presentación editable de 19 diapositivas](output/presentations/agro-rag-presentacion_V4.pptx) con su
+[guion](docs/entrega/guion-presentacion_V4.md); ver el [índice de la entrega](docs/entrega/README.md) y el
+[control previo a la entrega](docs/demo.md#control-previo-a-la-entrega).
 Como antecedentes versionados se conservan el [informe del 22/11/2026](output/pdf/agro-rag-report-2026-11-22.pdf),
 la [fuente técnica](docs/report.md) y la [presentación de nueve diapositivas](output/presentations/agro-rag-catedra.pptx).
 Seguridad Garak: [informe legible](docs/evidence/garak/garak-d38814b4-human-report.md),
