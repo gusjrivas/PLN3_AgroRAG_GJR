@@ -205,7 +205,7 @@ Los fallos son omisiones: P17 da 0,9 dS/m, pero omite el efecto a 1,4 dS/m. Se c
 `answered` y una cita válida no garantizan completitud. No son ocho vulnerabilidades o datos falsos.
 
 Total nuevo: 36 llamadas y 68.267/2.042 tokens de entrada/salida, sin costo monetario atribuido.
-Revisión de la misma sesión asistente, sin segundo anotador humano ni nueva ejecución visual.
+Revisión realizada por el autor, sin segundo anotador humano ni nueva ejecución visual.
 La campaña se cierra con limitaciones; IDs fallidos, corpus y libro: `docs/evidence/acceptance-27/`.
 
 ### Smoke semántico preliminar

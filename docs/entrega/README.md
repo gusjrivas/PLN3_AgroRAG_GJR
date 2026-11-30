@@ -1,45 +1,41 @@
-# Entrega para la cátedra: informe y presentación (V3, última versión)
+# Entrega para la cátedra: informe y presentación (V4, versión final)
 
-Material de entrega de PLN III. **La versión vigente es la V3** (tercera versión de informe y presentación).
-Las cifras salen de `docs/report.md` y `docs/evidence/`. La V3 sigue el orden de la consigna
-(Clase 1, pp. 4-5 y 11), incluye arquitectura con diagramas, OpenTelemetry y una tabla de cumplimiento.
+Material de entrega de PLN III. **La versión vigente es la V4.** La entrega consiste en el informe en PDF, la
+presentación y el enlace al repositorio. Las cifras salen de `docs/report.md` y `docs/evidence/`. El orden sigue la
+consigna (Clase 1, pp. 4-5 y 11): objetivo, arquitectura, implementación, evaluación de modelo, agentes y RAG,
+resultados, aplicación en un contexto real y conclusiones.
 
-| Pieza | Archivo vigente (V3) |
+| Pieza | Archivo vigente (V4) |
 |---|---|
-| Informe técnico (PDF, 15 páginas) | `output/pdf/agro-rag-informe_V3-actualizado.pdf` |
-| Presentación de 15 minutos (PPTX, 18 diapositivas) | `output/presentations/agro-rag-presentacion_V3-actualizado.pptx` |
-| Guion detallado de la exposición | `docs/entrega/guion-presentacion_V3.md` |
-| Fuente HTML del informe | `docs/entrega/informe-tecnico_V3.template.html` (el generador produce `informe-tecnico_V3.html`) |
-| Generadores | `build_informe_v3.py`, `figuras_v3.py`, `build_deck_v3.py` |
+| Informe técnico (PDF, 16 páginas) | `output/pdf/agro-rag-informe_V4.pdf` |
+| Presentación de 15 minutos (PPTX, 19 diapositivas) | `output/presentations/agro-rag-presentacion_V4.pptx` |
+| Guion de la exposición (también en las notas del orador) | `docs/entrega/guion-presentacion_V4.md` |
+| Fuente HTML del informe | `docs/entrega/informe-tecnico_V4.template.html` (el generador produce `informe-tecnico_V4.html`) |
+| Capturas de la aplicación y de Grafana | `docs/entrega/capturas/` |
+| Generadores | `build_informe_v4.py`, `build_deck_v4.py`, `figuras_v3.py` (figuras compartidas) |
 
-Versiones anteriores (V2 y los `_V3` sin `-actualizado`, que conservan el corte previo a Grafana y a la
-métrica de tokens) no son vigentes: se conservan sólo en local y no se versionan. Los entregables vigentes se
-generaron a partir de los fuentes de esta carpeta (informe de 15 páginas, presentación de 18 diapositivas).
+Las versiones anteriores no son vigentes y no se versionan; se conservan solo en local.
 
 ## Regenerar
 
 ```powershell
 # Informe: requiere Chrome o Edge y conexión para cargar DM Sans (sin conexión usa Segoe UI/Arial)
-python docs/entrega/build_informe_v3.py output/pdf/agro-rag-informe_V3-actualizado.pdf
+python docs/entrega/build_informe_v4.py output/pdf/agro-rag-informe_V4.pdf
 
-# Presentación
+# Presentación (las notas del orador se leen de guion-presentacion_V4.md)
 pip install python-pptx
-python docs/entrega/build_deck_v3.py output/presentations/agro-rag-presentacion_V3-actualizado.pptx
+python docs/entrega/build_deck_v4.py output/presentations/agro-rag-presentacion_V4.pptx
 ```
 
-## Qué cambió respecto de la V2
+## Qué incluye la V4
 
-- **Consigna:** nueva tabla de cumplimiento y orden idéntico al pedido (objetivo, arquitectura con diagrama de flujo y
-  componentes, implementación, evaluación de modelo/agentes/RAG, resultados y ejemplos, conclusiones, planificación).
-- **Arquitectura:** cinco figuras (capas, flujo con los dos agentes, ingesta, despliegue, trazas) tanto en el informe
-  como en la presentación.
-- **OpenTelemetry y Grafana:** sección 2.5, traza medida en Tempo, tablero local, prueba de caché y guion de demostración. La integración se incorporó en el PR #62.
-- **Evaluación:** E1 completa (P@5, Hit@5, Recall, MRR, nDCG, p95), costo por consulta, mapa de métricas frente a la
-  consigna y declaración explícita de lo no medido (BLEU/ROUGE, redundancia de búsquedas).
-- **Contexto real:** escenario de uso y qué falta para producción, como pide la consigna para la exposición.
-- **Diseño:** informe con portada, numeración y figuras vectoriales; presentación con diagramas nativos editables.
+- **Presentación simplificada:** una idea por diapositiva, explicación de BM25, vectores, RRF y reranker, y capturas
+  reales de la aplicación y de Grafana (traza y tablero).
+- **Informe:** mismas cifras que la presentación, explicación de los métodos de recuperación (sección 3.1), figuras
+  5 a 7 con capturas reales y referencias técnicas ampliadas (sección 11).
+- **Coherencia:** los números de la presentación coinciden con el informe salvo redondeos (por ejemplo, 216 ms frente a
+  215,98 ms).
 
-## Pendientes que siguen abiertos
+## Pendientes
 
-Fecha calendario de Teoría 7 y modalidad (individual o grupal), ensayo de la exposición, verificación del commit
-final de entrega y envío a los docentes, que requiere autorización expresa.
+Ensayo de la exposición con la demo local (solo OpenAI) y envío a los docentes, que requiere autorización expresa.

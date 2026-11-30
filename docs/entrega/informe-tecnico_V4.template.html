@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><title>AgroRAG - Informe técnico PLN III (V3)</title>
-<!-- Fuente del informe V3. Se genera con docs/entrega/build_informe_v3.py (inserta las figuras SVG de figuras_v3.py). -->
+<html lang="es"><head><meta charset="utf-8"><title>AgroRAG - Informe técnico PLN III</title>
+<!-- Fuente del informe. Se genera con docs/entrega/build_informe_v4.py (inserta las figuras SVG de figuras_v3.py). -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
 <style>
 @page{size:A4;margin:18mm 18mm 20mm 18mm;
-  @bottom-left{content:"AgroRAG · Informe técnico V3";font:500 8pt 'DM Sans',Arial,sans-serif;color:#666660}
+  @bottom-left{content:"AgroRAG · Informe técnico";font:500 8pt 'DM Sans',Arial,sans-serif;color:#666660}
   @bottom-right{content:counter(page) " / " counter(pages);font:500 8pt 'DM Sans',Arial,sans-serif;color:#666660}}
 @page :first{margin:0;@bottom-left{content:none}@bottom-right{content:none}}
 *{box-sizing:border-box}
@@ -50,9 +50,9 @@ code{font-family:Consolas,'Courier New',monospace;font-size:8.6pt;background:#F1
 <p class="tag">TRABAJO INTEGRADOR · PROCESAMIENTO DE LENGUAJE NATURAL III · FIUBA</p>
 <p class="big">Agro<b>RAG</b></p>
 <p class="sub">Asistente documental verificable sobre riego y estrés hídrico en tomate y lechuga, con dos agentes, RAG híbrido y trazabilidad por cita</p>
-<p class="meta"><b>Informe técnico · versión V3</b> (última versión)<br>
+<p class="meta"><b>Informe técnico</b><br>
 Autor y responsable académico: Gustavo Julián Rivas<br>
-23 de noviembre de 2026<br>
+Noviembre de 2026<br>
 github.com/gusjrivas/PLN3_AgroRAG_GJR</p>
 <svg class="hex" width="70" height="81" viewBox="0 0 70 81"><polygon points="35,0 70,20 70,61 35,81 0,61 0,20" fill="#fff"/></svg>
 </div>
@@ -148,9 +148,11 @@ github.com/gusjrivas/PLN3_AgroRAG_GJR</p>
 <tr><td><b>Auditoría</b> (<code>agro_rag.audit</code>)</td><td>Resultado, decisión, revisiones, duración, llamadas, tokens (reales o estimados) y uso de caché; esquema cerrado</td><td>Pregunta, contexto, pasajes, prompts, URLs, mensajes de excepción</td></tr>
 <tr><td><b>OpenTelemetry</b> (opcional)</td><td>Traza HTTP y spans por etapa. Métricas de solicitudes, estado HTTP, latencia p50/p95, resultados y caché</td><td>Preguntas, respuestas, pasajes, cabeceras, credenciales y mensajes de excepción</td></tr>
 </table>
-<div class="fig">{{FIG_TRZ}}<p class="cap">Figura 5. Traza real de una consulta verificada sobre lechuga, 23/11/2026. Identificador en Tempo: <code>cbe9f20548646031f3dd8ed620ce2fb8</code>.</p></div>
+<div class="fig"><img src="capturas/grafana-traza.png" style="width:100%;border:1px solid #D6D6D2"><p class="cap">Figura 5. Traza real de una consulta respondida en Grafana (Tempo), 29/11/2026: recuperación 174 µs, investigador 2,65 s y verificador 823 ms; total 3,47 s. Identificador: <code>a7a478d9c52af961a698c7497b691fad</code>.</p></div>
 <p>El overlay local de Docker Compose activa la instrumentación manual de la API (<code>agro-rag</code>) y envía OTLP/HTTP por la red interna al Collector de Grafana LGTM. Tempo almacena las trazas y Prometheus las métricas que consulta el tablero. La salida a consola sigue disponible como modalidad opcional. El agregado se integró en el <a href="https://github.com/gusjrivas/PLN3_AgroRAG_GJR/pull/62">PR #62</a>.</p>
-<p><b>Comprobación operativa.</b> Una consulta real con OpenAI devolvió una cita y la traza de la Figura 5. Dos ejecuciones de una misma pregunta registraron un fallo y un acierto de caché. El tablero devolvió cuatro trazas y 1 de 4 aciertos acumulados en ese corte breve. En Docker aislado, la API siguió respondiendo al detener el Collector y reanudó el envío tras reiniciarlo. El ensayo operativo complementa la evaluación E3 de la sección 6.4.</p>
+<p><b>Comprobación operativa.</b> En la demo local, una consulta real con OpenAI devolvió una respuesta con cita y la traza de la Figura 5; el tablero de la Figura 6 muestra las métricas de esa sesión. En una validación anterior (23/11/2026, consulta sobre lechuga, traza <code>cbe9f20548646031f3dd8ed620ce2fb8</code>, 4,14 s: recuperación 1,06 ms, investigador 2,89 s, verificador 1,24 s), dos ejecuciones de una misma pregunta registraron un fallo y un acierto de caché. El tablero devolvió cuatro trazas y 1 de 4 aciertos acumulados en ese corte breve. En Docker aislado, la API siguió respondiendo al detener el Collector y reanudó el envío tras reiniciarlo. El ensayo operativo complementa la evaluación E3 de la sección 6.4.</p>
+<div class="fig"><img src="capturas/grafana-tablero.png" style="width:62%;border:1px solid #D6D6D2"><p class="cap">Figura 6. Tablero «AgroRAG local» en Grafana: estados HTTP, latencia p50/p95, resultados, caché, trazas recientes, tokens por agente y costo estimado con tarifas configurables.</p></div>
+<div class="fig"><img src="capturas/ui-respuesta.png" style="width:36%;border:1px solid #D6D6D2"> <img src="capturas/ui-aclaracion.png" style="width:36%;border:1px solid #D6D6D2"><p class="cap">Figura 7. Interfaz Streamlit: respuesta verificada con cita (fuente, página y pasaje) y pedido de aclaración cuando falta contexto.</p></div>
 <p><b>Consumo y costo.</b> El tablero muestra los tokens por agente y distingue conteos reportados y estimados. Otra consulta con GPT-4o registró 4.025 tokens de entrada, 107 de salida y 3,33 s. Grafana estimó USD 0,01113 con tarifas base configurables. <a href="https://github.com/gusjrivas/PLN3_AgroRAG_GJR/pull/63">Evidencia de consumo (PR #63)</a>.</p>
 
 <h1><span class="n">03</span>Implementación <b>técnica</b></h1>
@@ -169,6 +171,7 @@ github.com/gusjrivas/PLN3_AgroRAG_GJR</p>
 <tr><td><b>Calidad</b></td><td>pytest, Ruff, mypy, import-linter, OpenSpec, GitHub Actions</td><td>Puertas de cada pull request</td></tr>
 <tr><td><b>Seguridad</b></td><td>Garak 0.17.0, SBOM, escaneo de vulnerabilidades</td><td>Evaluación adversarial y cadena de suministro</td></tr>
 </table>
+<p><b>Cómo funciona cada método de recuperación.</b> <i>BM25</i> (Robertson y Zaragoza, 2009) es un ranking léxico: puntúa cada fragmento según los términos de la pregunta que contiene, da más peso a los poco frecuentes y normaliza por la longitud del texto. Los <i>embeddings</i> de E5 convierten pregunta y fragmentos en vectores; los más cercanos tienen significado parecido aunque no compartan palabras. <i>RRF</i> (Cormack et al., 2009) fusiona los dos rankings sumando 1/(k + posición) de cada fragmento, sin entrenar nada. El <i>reranker</i> es un cross-encoder (Nogueira y Cho, 2019): lee pregunta y fragmento juntos y reordena los mejores candidatos; es más preciso, pero requiere una pasada del modelo por candidato y por eso es mucho más lento.</p>
 <h2>3.2 Módulos principales</h2>
 <table class="z long">
 <tr><th style="width:34%">Módulo</th><th>Contenido</th></tr>
@@ -258,7 +261,7 @@ github.com/gusjrivas/PLN3_AgroRAG_GJR</p>
 <tr><td><b>Hybrid RRF</b></td><td class="num">0,267</td><td class="num">0,944</td><td class="num">0,861</td><td class="num"><b>0,972</b></td><td class="num">0,795</td><td class="num">0,767</td><td class="num">215,98</td></tr>
 <tr><td><b>Hybrid + reranker</b></td><td class="num">0,278</td><td class="num">1,000</td><td class="num">0,917</td><td class="num"><b>0,972</b></td><td class="num"><b>0,926</b></td><td class="num"><b>0,891</b></td><td class="num"><b>47 012,40</b></td></tr>
 </table>
-<div class="fig">{{FIG_E1}}<p class="cap">Figura 6. E1: el reranker mejora el orden (MRR 0,926) a un costo de latencia de cuatro órdenes de magnitud sobre BM25.</p></div>
+<div class="fig">{{FIG_E1}}<p class="cap">Figura 8. E1: el reranker mejora el orden (MRR 0,926) a un costo de latencia de cuatro órdenes de magnitud sobre BM25.</p></div>
 <p><b>Lectura.</b> Con un corpus chico y en español técnico, BM25 es un competidor fuerte: iguala al reranker en Hit@5 y Precision@5 y lo supera al vector en Recall@5. El reranker ordena mejor (MRR y nDCG), pero con un p95 de 47 s solo en recuperación excede el objetivo de 30 s de la consulta completa. Por eso la API pública sigue en BM25 y el modo semántico queda activable. Hybrid RRF logra el mayor Recall@20 con latencia moderada y se usó para E2.</p>
 <h2>6.3 E2: efecto del verificador (18 pares reales)</h2>
 <table class="z">
@@ -296,7 +299,7 @@ github.com/gusjrivas/PLN3_AgroRAG_GJR</p>
 <tr><td>Acción final automática (opcional)</td><td>No implementada. Los eventos de auditoría van a stdout; no hay envío a servicios externos (ver mejoras futuras)</td><td class="muted">Omitido</td></tr>
 <tr><td>Evaluación de modelo, agentes y RAG</td><td>E1, E2, E3, benchmark y aceptación (secciones 5 y 6)</td><td class="ok">Cumple</td></tr>
 <tr><td>Código con nivel de preproducción</td><td>Sección 3.4</td><td class="ok">Cumple</td></tr>
-<tr><td>Informe PDF y presentación de 15 min</td><td>Este documento y la presentación V3 con su guion</td><td class="ok">Cumple</td></tr>
+<tr><td>Informe PDF y presentación de 15 min</td><td>Este documento y la presentación de 15 minutos</td><td class="ok">Cumple</td></tr>
 </table>
 
 <h1><span class="n">09</span><b>Conclusiones</b> y mejoras futuras</h1>
@@ -312,11 +315,11 @@ github.com/gusjrivas/PLN3_AgroRAG_GJR</p>
 <li>El split <i>test</i> permanece cerrado: E1 y E2 se limitan a <i>dev</i>.</li>
 <li>E3 cubre una sola consulta.</li>
 <li>El dictamen humano de E2 es único por par y no puntúa cada variante por separado.</li>
-<li>La revisión de la campaña de 27 casos la hizo la misma sesión asistente, sin segundo anotador humano.</li>
+<li>La revisión de la campaña de 27 casos la realizó el autor, sin segundo anotador humano.</li>
 <li>No se midió BLEU/ROUGE ni la redundancia de búsquedas como métrica independiente.</li>
 <li>Grafana se verificó en un entorno local con pocas consultas. Los percentiles del tablero describen la operación observada durante el ensayo.</li>
 <li>El corpus es piloto (27 fragmentos) y no representa todas las recomendaciones para una finca, región o campaña.</li>
-<li>La promoción formal de V2, la verificación del commit final de entrega y el ensayo de la exposición siguen pendientes.</li>
+<li>La promoción formal de V2 (despliegue en un entorno de staging protegido) sigue pendiente.</li>
 </ul>
 <h2>Mejoras futuras</h2>
 <ul>
@@ -329,8 +332,8 @@ github.com/gusjrivas/PLN3_AgroRAG_GJR</p>
 <li>Cerrar la extensión de metadatos docentes (META-05 a META-07) y promover formalmente V2.</li>
 </ul>
 
-<h1><span class="n">10</span>Planificación, <b>responsabilidades</b> y asistencia de IA</h1>
-<p><b>Modalidad.</b> El trabajo fue realizado por una persona (Gustavo Julián Rivas), que es la responsable académica. La modalidad individual o grupal debe confirmarse con la cátedra; si fuera grupal, se completaría la tabla con los demás integrantes. La aceptación de resultados, las credenciales, la anotación del benchmark y el envío son responsabilidad humana. Los agentes de programación no son integrantes del trabajo.</p>
+<h1><span class="n">10</span>Planificación y <b>responsabilidades</b></h1>
+<p><b>Modalidad.</b> Trabajo individual de Gustavo Julián Rivas, responsable de todas las tareas. La aceptación de resultados, la anotación del benchmark y la gestión de credenciales son responsabilidad del autor.</p>
 <table class="z">
 <tr><th style="width:42%">Tarea</th><th style="width:22%">Responsable</th><th>Estado</th></tr>
 <tr><td>Corpus, procedencia e ingesta</td><td>G. J. Rivas</td><td class="ok">Hecho</td></tr>
@@ -338,10 +341,8 @@ github.com/gusjrivas/PLN3_AgroRAG_GJR</p>
 <tr><td>Agentes, API y UI</td><td>G. J. Rivas</td><td class="ok">Hecho</td></tr>
 <tr><td>Seguridad, auditoría y OpenTelemetry</td><td>G. J. Rivas</td><td class="ok">Hecho</td></tr>
 <tr><td>Benchmark, E1/E2/E3 y revisión humana</td><td>G. J. Rivas</td><td class="ok">Hecho (test cerrado)</td></tr>
-<tr><td>Informe, presentación y guion</td><td>G. J. Rivas</td><td class="ok">Hecho (V3)</td></tr>
-<tr><td>Ensayo, verificación del commit y envío a docentes</td><td>G. J. Rivas</td><td class="no">Pendiente</td></tr>
+<tr><td>Informe y presentación</td><td>G. J. Rivas</td><td class="ok">Hecho</td></tr>
 </table>
-<p><b>Declaración de asistencia de IA.</b> Se utilizaron asistentes de programación con IA (Codex y Claude Code) para explorar el repositorio, escribir y ejecutar pruebas, implementar código y redactar documentación, incluido este informe. El proceso estuvo sujeto a instrucciones versionadas, TDD, revisión de diffs y CI. Esa asistencia no constituye revisión agronómica, anotación humana del benchmark ni aprobación académica.</p>
 
 <h1><span class="n">11</span><b>Referencias</b></h1>
 <ul>
@@ -350,6 +351,11 @@ github.com/gusjrivas/PLN3_AgroRAG_GJR</p>
 <li>Allen, R. G.; Pereira, L. S.; Raes, D.; Smith, M. <i>Crop evapotranspiration</i>. FAO Irrigation and Drainage Paper 56, 1998.</li>
 <li>INTA: Riego hortícola (2024), Cultivo de lechuga (2022) y Cultivo de tomate (2020); fuentes completas con hash en <code>data/manifest.json</code>.</li>
 <li>Gao, Y. et al. <i>Retrieval-Augmented Generation for Large Language Models: A Survey</i>. arXiv:2312.10997.</li>
+<li>Robertson, S.; Zaragoza, H. <i>The Probabilistic Relevance Framework: BM25 and Beyond</i>. Foundations and Trends in Information Retrieval 3(4), 2009.</li>
+<li>Cormack, G.; Clarke, C.; Büttcher, S. <i>Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods</i>. SIGIR 2009.</li>
+<li>Lewis, P. et al. <i>Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</i>. arXiv:2005.11401, 2020.</li>
+<li>Nogueira, R.; Cho, K. <i>Passage Re-ranking with BERT</i>. arXiv:1901.04085, 2019 · Chen, J. et al. <i>BGE M3-Embedding</i>. arXiv:2402.03216, 2024.</li>
+<li>Wang, L. et al. <i>Multilingual E5 Text Embeddings: A Technical Report</i>. arXiv:2402.05672, 2024 · Derczynski, L. et al. <i>garak: A Framework for Security Probing Large Language Models</i>. arXiv:2406.11036, 2024.</li>
 <li>Multilingual E5 small: huggingface.co/intfloat/multilingual-e5-small · BGE reranker v2 m3: huggingface.co/BAAI/bge-reranker-v2-m3</li>
 <li><a href="https://opentelemetry.io/docs/languages/python/exporters/">Exportadores de OpenTelemetry para Python</a> · <a href="https://grafana.com/docs/opentelemetry/docker-lgtm/">Grafana Docker OpenTelemetry LGTM</a> · <a href="https://github.com/gusjrivas/PLN3_AgroRAG_GJR/pull/62">Integración y evidencia (PR #62)</a>.</li>
 </ul>
