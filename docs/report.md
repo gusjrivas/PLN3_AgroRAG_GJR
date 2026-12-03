@@ -297,7 +297,7 @@ ya reprodujo instalación, ingesta, API y navegador. Queda verificar el commit f
 
 ## 9. Demo de 15 minutos
 
-`docs/demo.md` distribuye los 15 minutos entre problema/corpus, arquitectura/reuso, demo,
+La exposición distribuye los 15 minutos entre problema/corpus, arquitectura/reuso, demo,
 evaluación y conclusiones. Mostrar evidencia, respuesta y aclaración. Si falla el proveedor,
 mostrar el error y usar respaldo identificado. Registrar hardware/modelo/commit y ensayar.
 

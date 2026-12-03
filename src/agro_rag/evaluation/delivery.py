@@ -6,16 +6,18 @@ import hashlib
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from zipfile import BadZipFile, ZipFile
 
+_PRESENTATION = "output/presentations/agro-rag-presentacion_V4.pptx"
 _REQUIRED_PATHS = (
     ".env.example",
     "uv.lock",
     "data/manifest.json",
     "docs/run-local.md",
     "docs/report.md",
-    "docs/demo.md",
     "scripts/build_report.py",
     "output/pdf/agro-rag-report.pdf",
+    _PRESENTATION,
 )
 _COMMANDS = (
     "uv sync --frozen",
@@ -35,7 +37,6 @@ _REPORT_SECTIONS = (
     "Conclusiones",
     "Declaración de asistencia de IA",
 )
-_DEMO_MARKERS = ("00:00", "02:00", "05:00", "09:00", "13:00", "15:00")
 
 
 @dataclass(frozen=True)
@@ -76,16 +77,18 @@ def validate_delivery(root: Path) -> DeliveryValidation:
 
     runbook = _read_text(root / "docs/run-local.md")
     report = _read_text(root / "docs/report.md")
-    demo = _read_text(root / "docs/demo.md")
-    checked_text = "\n".join((report, demo))
-    if re.search(r"\b(?:TODO|TBD|PLACEHOLDER)\b", checked_text, flags=re.IGNORECASE):
+    if re.search(r"\b(?:TODO|TBD|PLACEHOLDER)\b", report, flags=re.IGNORECASE):
         raise ValueError("La entrega contiene un placeholder no resuelto")
     if any(command not in runbook for command in _COMMANDS):
         raise ValueError("El runbook no contiene todos los comandos reproducibles")
     if any(section not in report for section in _REPORT_SECTIONS):
         raise ValueError("El informe no contiene todas las secciones requeridas")
-    if any(marker not in demo for marker in _DEMO_MARKERS):
-        raise ValueError("El guion no cubre los 15 minutos de la demo")
+    try:
+        with ZipFile(root / _PRESENTATION) as deck:
+            if "ppt/presentation.xml" not in deck.namelist():
+                raise BadZipFile
+    except BadZipFile as exc:
+        raise ValueError("La presentación no es un archivo PPTX válido") from exc
     if "pending_human" not in report or "benchmark de 60 casos" not in report:
         raise ValueError("El informe oculta una limitación científica abierta")
     if not (root / "output/pdf/agro-rag-report.pdf").read_bytes().startswith(b"%PDF-"):

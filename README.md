@@ -126,7 +126,6 @@ El material de entrega V4 consta de dos archivos.
 Seguridad Garak: [informe legible](docs/evidence/garak/garak-d38814b4-human-report.md),
 [PDF](output/pdf/garak-d38814b4-human-report.pdf) y
 [libro de revisión DAN](docs/evidence/workbooks/garak-d38814b4-revision-humana-dan.xlsx).
-Exposición: [guion reproducible de 15 minutos](docs/demo.md).
 Verificación offline del paquete base: `uv run agro-rag verify-delivery --root .`.
 Libros Excel originales de pruebas y revisión: [docs/evidence/workbooks](docs/evidence/workbooks/README.md).
 

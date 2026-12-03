@@ -43,9 +43,9 @@ del despliegue. La versión vigente fue renderizada y revisada completa.
 
 ## Exposición de 15 minutos
 
-El guion ejecutable está en `docs/demo.md`: 2 min problema/corpus; 3 min arquitectura/reuso; 4 min
-demo; 4 min evaluación/costo; 2 min conclusiones/limitaciones. El respaldo debe identificarse como
-grabación; no se presentan fixtures como inferencia en vivo.
+La [presentación V4](../output/presentations/agro-rag-presentacion_V4.pptx) está preparada para
+15 minutos. El respaldo debe identificarse como grabación. Las pruebas con fixtures se distinguen
+de las consultas en vivo.
 
 Se prepararon [nueve diapositivas editables](../output/presentations/agro-rag-catedra.pptx),
 [copia PDF](../output/pdf/agro-rag-catedra.pdf) y [notas con tiempos y fuentes](presentation.md).

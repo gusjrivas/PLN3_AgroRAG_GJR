@@ -1,6 +1,6 @@
 # Presentación para la cátedra
 
-Versión: 13/11/2026. Nueve diapositivas y guion de 15 minutos en `docs/demo.md`.
+Versión: 13/11/2026. Nueve diapositivas para una exposición de 15 minutos.
 
 ## 1. AgroRAG
 
@@ -22,7 +22,7 @@ respaldo si preguntan por Compose, el gateway, la ingesta o Garak en staging.
 
 ## 5. Demo: fuente, respuesta y aclaración
 
-05:00–09:00. Abrir app local. Primero Explorar fuentes, luego Respuesta verificada. No mostrar secretos. Fuente: docs/demo.md; docs/evidence/acceptance-27/README.md.
+05:00–09:00. Abrir app local. Primero Explorar fuentes, luego Respuesta verificada. No mostrar secretos. Fuente: docs/evidence/acceptance-27/README.md.
 
 ## 6. Evaluación: el ranking no decide el producto
 

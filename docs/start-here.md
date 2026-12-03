@@ -10,7 +10,7 @@ repetir el bootstrap ni interpretar listas históricas como funcionalidades aún
   fase, por instrucción del usuario; conservar su alcance de versión.
 - META-01..04: integradas. META-05..07: pendientes; no declararlas terminadas.
 - Documentación académica: [informe](report.md), [PDF vigente](../output/pdf/agro-rag-report-2026-11-13.pdf),
-  [guion de 15 minutos](demo.md) y [entrega](delivery.md).
+  [presentación V4](../output/presentations/agro-rag-presentacion_V4.pptx) y [entrega](delivery.md).
 
 ## Siguiente paso
 

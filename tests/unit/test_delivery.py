@@ -14,6 +14,11 @@ def test_del_01_reproduccion_validates_required_package_and_commands(capsys):
     result = validate_delivery(ROOT)
 
     assert result.artifact_count >= 7
+    assert any(
+        artifact.path == "output/presentations/agro-rag-presentacion_V4.pptx"
+        for artifact in result.artifacts
+    )
+    assert all(artifact.path != "docs/demo.md" for artifact in result.artifacts)
     assert all(len(artifact.sha256) == 64 for artifact in result.artifacts)
     assert result.commands == (
         "uv sync --frozen",
